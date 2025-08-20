@@ -1,9 +1,6 @@
 package com.example.backend.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,4 +17,11 @@ public class Product {
     private Double price;
     private Integer quantity;
 
+    // LONG text
+    @Column(columnDefinition = "TEXT")   // or @Lob
+    private String description;
+
+    // Long URLs
+    @Column(name = "image_url", length = 1024)
+    private String imageUrl;
 }

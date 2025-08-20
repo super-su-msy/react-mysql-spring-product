@@ -3,6 +3,10 @@ package com.example.backend.controller;
 import com.example.backend.model.Product;
 import com.example.backend.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,6 +32,20 @@ public class ProductController {
     @GetMapping
     public List<Product> findAll() {
         return productService.findAll();
+    }
+
+    // NEW: paged + searchable – only matches when page & size are present
+    @GetMapping(params = {"page", "size"})
+    public Page<Product> listPaged(
+            @RequestParam(value = "q", required = false) String q,
+            @RequestParam int page,
+            @RequestParam int size,
+            @RequestParam(defaultValue = "id,desc") String sort
+    ) {
+        String[] s = sort.split(",");
+        Sort.Direction dir = (s.length > 1 && s[1].equalsIgnoreCase("asc")) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, s[0]));
+        return productService.search(q, pageable);
     }
 
     @GetMapping("/{id}")
